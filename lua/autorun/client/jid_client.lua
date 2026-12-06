@@ -1,4 +1,4 @@
-list.Set( "ContentCategoryIcons", "J.I. Defense Solutions", "icon16/shield.png" )
+list.Set( "ContentCategoryIcons", "J.I. Defense Solutions", "icon16/lightning.png" )
 
 local iconColor = Color( 255, 255, 255, 255 )
 killicon.Add( "ent_jack_turret_amateriel", "vgui/hud/jid_turret_killicon", iconColor )
