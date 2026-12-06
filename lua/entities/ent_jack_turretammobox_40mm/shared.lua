@@ -3,7 +3,11 @@ ENT.PrintName		= "40mm AmmoBox"
 ENT.Author			= "Jackarunda"
 ENT.Category			= "J.I. Defense Solutions"
 ENT.SubCategory = "Ammunition"
-ENT.Information = "Press Use (default E) to carry. Place beside a Grenade ST, open its Use menu and select Ammunition. When the current box is nearly empty, select Ammunition to eject it, then reopen the menu to load this box."
+ENT.Information = [[
+Press Use (default E) to carry.
+Place beside a Grenade ST, open its Use menu and select Ammunition.
+When the current box is nearly empty, select Ammunition to eject it, then reopen the menu to load this box.
+]]
 
 ENT.Spawnable			= true
 
