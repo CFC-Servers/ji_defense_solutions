@@ -45,8 +45,9 @@ function ENT:OnTakeDamage( dmginfo )
 end
 
 function ENT:Use( activator, caller )
-    if not self.MenuOpen then
+    if not self.MenuOpen or not IsValid( self.MenuUser ) then
         self.MenuOpen = true
+        self.MenuUser = activator
         umsg.Start( "JackaSprayPaintOpenMenu", activator )
         umsg.Entity( self )
         umsg.End()
@@ -96,11 +97,16 @@ function ENT:PaintObject( ply, col )
     end
 end
 
+local function isPaintCan( ent )
+    return ent:GetClass() == "ent_jack_paintcan"
+end
+
 local function MenuClosePaint( ... )
     local args = { ... }
 
     local ply = args[1]
-    local self = Entity( tonumber( args[3][1] ) )
+    local self = JID.GetMenuEntity( args[1], args[3][1], isPaintCan )
+    if not self then return end
     local R = tonumber( args[3][2] )
     local G = tonumber( args[3][3] )
     local B = tonumber( args[3][4] )
@@ -113,7 +119,8 @@ concommand.Add( "JackaSprayPaintGo", MenuClosePaint )
 local function MenuClose( ... )
     local args = { ... }
 
-    local self = Entity( tonumber( args[3][1] ) )
+    local self = JID.GetMenuEntity( args[1], args[3][1], isPaintCan )
+    if not self then return end
     self.MenuOpen = false
 end
 
