@@ -60,6 +60,20 @@ function JID.CanBeUsed( ply, ent )
     return true
 end
 
+-- Returns the entity a menu concommand refers to, only if ply opened its menu and is still nearby
+function JID.GetMenuEntity( ply, index, isValidEnt )
+    local ent = Entity( tonumber( index ) or 0 )
+    if not IsValid( ent ) or not isValidEnt( ent ) then return end
+    if not ent.MenuOpen or ent.MenuUser ~= ply then return end
+
+    if ply:GetPos():DistToSqr( ent:GetPos() ) > 200 ^ 2 then
+        ent.MenuOpen = false -- walked away, close it so the entity doesn't stay stuck
+        return
+    end
+
+    return ent
+end
+
 function JID.DetermineAttacker( ent )
     local creator = ent:GetCreator()
     if IsValid( creator ) then return creator end

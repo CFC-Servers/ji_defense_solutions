@@ -152,9 +152,10 @@ function ENT:Use( activator )
     if self.Broken then return end
     if not ( self.State == "Off" ) then return end
 
-    if not self.MenuOpen then
+    if not self.MenuOpen or not IsValid( self.MenuUser ) then
         self:EmitSound( "snd_jack_uisuccess.mp3", 65, 100 )
         self.MenuOpen = true
+        self.MenuUser = activator
         umsg.Start( "JackaTeslaTurretOpenMenu", activator )
         umsg.Entity( self )
         umsg.Short( self.BatteryCharge )
@@ -891,10 +892,15 @@ function ENT:Whine()
     self.BatteryCharge = self.BatteryCharge - .05
 end
 
+local function isTesla( ent )
+    return ent:GetClass() == "ent_jack_teslasentry"
+end
+
 local function Battery( ... )
     local args = { ... }
 
-    local me = Entity( tonumber( args[3][1] ) )
+    local me = JID.GetMenuEntity( args[1], args[3][1], isTesla )
+    if not me then return end
 
     if not ( me.HasBatteryOne and me.HasBatteryTwo ) then
         local Box = me:FindBattery()
@@ -918,7 +924,8 @@ concommand.Add( "JackaTeslaTurretBattery", Battery )
 local function CloseCancel( ... )
     local args = { ... }
 
-    local me = Entity( tonumber( args[3][1] ) )
+    local me = JID.GetMenuEntity( args[1], args[3][1], isTesla )
+    if not me then return end
     me:EmitSound( "snd_jack_uiselect.mp3", 65, 100 )
     me.MenuOpen = false
 end
@@ -928,7 +935,8 @@ concommand.Add( "JackaTeslaTurretCloseMenu_Cancel", CloseCancel )
 local function CloseOn( ... )
     local args = { ... }
 
-    local me = Entity( tonumber( args[3][1] ) )
+    local me = JID.GetMenuEntity( args[1], args[3][1], isTesla )
+    if not me then return end
     me.MenuOpen = false
 
     if me.State ~= "Off" then return end
@@ -947,9 +955,10 @@ concommand.Add( "JackaTeslaTurretCloseMenu_On", CloseOn )
 local function SetCap( ... )
     local args = { ... }
 
-    local me = Entity( tonumber( args[3][1] ) )
+    local me = JID.GetMenuEntity( args[1], args[3][1], isTesla )
+    if not me then return end
     local Cap = tonumber( args[3][2] )
-    me.CapacitorMaxCharge = Cap
+    me.CapacitorMaxCharge = math.Clamp( Cap or 100, 10, 150 )
 end
 
 concommand.Add( "JackaTeslaTurretSetCap", SetCap )

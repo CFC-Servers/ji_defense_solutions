@@ -272,10 +272,11 @@ function ENT:Use( activator )
 
     local nextMenuOpen = self.NextMenuOpen or 0
 
-    if not self.MenuOpen and nextMenuOpen < CurTime() then
+    if ( not self.MenuOpen or not IsValid( self.MenuUser ) ) and nextMenuOpen < CurTime() then
         local Tag = activator:GetNWInt( "JackyIFFTag" )
         self:EmitSound( "snd_jack_uisuccess.mp3", 65, 100 )
         self.MenuOpen = true
+        self.MenuUser = activator
 
         umsg.Start( "JackaTurretOpenMenu", activator )
         umsg.Entity( self )
@@ -1138,8 +1139,8 @@ hook.Add( "PlayerSay", "JackaSentryChat", SentryChat )
 local function closeOn( ... )
     local args = { ... }
 
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     turret:EmitSound( "snd_jack_uiselect.mp3", 65, 100 )
     turret.MenuOpen = false
@@ -1155,8 +1156,8 @@ concommand.Add( "JackaTurretCloseMenu_On", closeOn )
 local function closeOff( ... )
     local args = { ... }
 
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     turret:EmitSound( "snd_jack_uiselect.mp3", 65, 100 )
     turret.MenuOpen = false
@@ -1172,8 +1173,8 @@ concommand.Add( "JackaTurretCloseMenu_Off", closeOff )
 local function closeCancel( ... )
     local args = { ... }
 
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     turret:EmitSound( "snd_jack_uiselect.mp3", 65, 100 )
     turret.MenuOpen = false
@@ -1185,8 +1186,8 @@ concommand.Add( "JackaTurretCloseMenu_Cancel", closeCancel )
 local function addAmmo( ... )
     local args = { ... }
 
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     if turret.AmmoType == "AAmissile" or turret.AmmoType == "ATrocket" then
         if not turret.RoundInChamber then
@@ -1237,8 +1238,8 @@ concommand.Add( "JackaTurretAmmo", addAmmo )
 local function IFFTag( ... )
     local args = { ... }
 
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     local ply = args[1]
     turret:EmitSound( "snd_jack_uiselect.mp3", 65, 100 )
@@ -1266,8 +1267,8 @@ concommand.Add( "JackaTurretIFF", IFFTag )
 local function warn( ... )
     local args = { ... }
 
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     local Check = tobool( args[3][2] )
     turret.WillWarn = Check
@@ -1279,8 +1280,8 @@ concommand.Add( "JackaTurretWarn", warn )
 local function light( ... )
     local args = { ... }
 
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     local Check = tobool( args[3][2] )
     turret.WillLight = turret.WillLightOverride or Check
@@ -1292,8 +1293,8 @@ concommand.Add( "JackaTurretLight", light )
 local function addBattery( ... )
     local args = { ... }
 
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     if not turret.BatteryCharge then
         turret.BatteryCharge = 0
@@ -1326,8 +1327,8 @@ local function upright( ... )
     local args = { ... }
 
     local ply = args[1]
-    local turret = Entity( tonumber( args[3][1] ) )
-    if not IsAValidJackaTurret( turret ) then return end
+    local turret = JID.GetMenuEntity( args[1], args[3][1], IsAValidJackaTurret )
+    if not turret then return end
 
     local AimVec = ply:GetAimVector()
 
